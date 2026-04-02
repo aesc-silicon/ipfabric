@@ -1,0 +1,10 @@
+version = 1
+
+[[annotations]]
+path = [
+    "server/package.json",
+    "server/package-lock.json",
+    "server/tsconfig.json",
+]
+SPDX-FileCopyrightText = "2026 aesc silicon"
+SPDX-License-Identifier = "Apache-2.0"

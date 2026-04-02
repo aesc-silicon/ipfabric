@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: CERN-OHL-W-2.0
+
+build/
+modules/
+oss-cad-suite/
+packages/
+pdks/
+tools/
+.repo/
+.task/
+repo
+*.blend*
+drc.log
+project/
+target/
+
+__pycache__/
+*.egg-info/
+**/test/results.xml
+**/test/sim_build/
+
+server/node_modules/
+server/.wrangler/
+server/.dev.vars

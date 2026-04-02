@@ -1,0 +1,6 @@
+version = 1
+
+[[annotations]]
+path = "**/rules-base.json"
+SPDX-FileCopyrightText = "2026 aesc silicon"
+SPDX-License-Identifier = "CERN-OHL-W-2.0"

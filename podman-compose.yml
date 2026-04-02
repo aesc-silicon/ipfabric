@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: CERN-OHL-W-2.0
+
+---
+version: '3'
+volumes:
+  sbt-cache:
+  ivy2-cache:
+  cache:
+services:
+  elements:
+    image: docker.io/dnltz/elements:v2.3
+    container_name: ipforge_container
+    environment:
+      - DISPLAY=${DISPLAY}
+    volumes:
+      - /home:/home
+      - ivy2-cache:/root/.ivy2
+      - sbt-cache:/root/.sbt
+      - cache:/root/.cache
+      - $XAUTHORITY:$XAUTHORITY:ro
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+    command: ["sleep", "infinity"]

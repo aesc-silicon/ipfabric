@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+# SPDX-License-Identifier: Apache-2.0
+
+# SPDX-FileCopyrightText: 2026 aesc silicon
+# SPDX-License-Identifier: Apache-2.0
+
+name = "ipforge-registry"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ipforge-registry"
+database_id = "8110e441-cdf2-429d-aa5d-4ee4d92c4649"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "ipforge-packages"
+
+[vars]
+PUBLIC_URL = "ipforge-registry.aesc-silicon.io"

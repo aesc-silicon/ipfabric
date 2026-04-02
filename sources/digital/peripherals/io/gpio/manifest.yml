@@ -1,0 +1,142 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+# SPDX-License-Identifier: CERN-OHL-W-2.0
+
+name: gpio
+version: 0.1.0
+description: >
+  General-purpose I/O controller with tri-state pins, configurable per-pin
+  direction, input synchronisation, and a four-channel interrupt controller
+  (high-level, low-level, rising-edge, falling-edge) per pin.
+license: CERN-OHL-W-2.0
+process:
+  - IHP-SG13G2
+  - SKY130A
+  - GF180MCU
+maintainer: aesc silicon
+
+# IP-XACT identity (IEEE 1685)
+vendor: aesc-silicon
+library: digital.peripherals.io
+
+macros:
+  - name: gpio_apb_32b
+    description: 32-bit GPIO with APB3 interface
+    interface: APB3
+    width: 32
+    views:
+      rtl:
+        verilog: rtl/verilog/gpio_apb_32b.v
+        vhdl: rtl/vhdl/gpio_apb_32b.vhd
+      blackbox:
+        verilog: blackbox/verilog/gpio_apb.v
+        vhdl: blackbox/vhdl/gpio_apb.vhd
+        spinalhdl: blackbox/spinalhdl/GpioApb.scala
+        chisel: blackbox/chisel/GpioApb.scala
+    ports:
+      - {name: io_bus_PADDR, direction: input, width: 12, interface: bus}
+      - {name: io_bus_PSEL, direction: input, width: 1, interface: bus}
+      - {name: io_bus_PENABLE, direction: input, width: 1, interface: bus}
+      - {name: io_bus_PREADY, direction: output, width: 1, interface: bus}
+      - {name: io_bus_PWRITE, direction: input, width: 1, interface: bus}
+      - {name: io_bus_PWDATA, direction: input, width: 32, interface: bus}
+      - {name: io_bus_PRDATA, direction: output, width: 32, interface: bus}
+      - {name: io_bus_PSLVERROR, direction: output, width: 1, interface: bus}
+      - {name: io_gpio_pins_read, direction: input, width: 32, interface: gpio}
+      - {name: io_gpio_pins_write, direction: output, width: 32, interface: gpio}
+      - {name: io_gpio_pins_writeEnable, direction: output, width: 32, interface: gpio}
+      - {name: io_interrupt, direction: output, width: 1, role: interrupt}
+      - {name: clk, direction: input, width: 1, role: clock}
+      - {name: reset, direction: input, width: 1, role: reset}
+    registers:
+      rdl: registers/gpio.rdl
+    constraints:
+      ihp-sg13g2:
+        sdc: ihp-sg13g2/constraints/sdc/gpio_x_x.sdc
+        pdn: ihp-sg13g2/constraints/pdn/gpio_x_32b.tcl
+        io:  ihp-sg13g2/constraints/io/gpio_apb_32b.tcl
+      sky130A:
+        sdc: sky130A/constraints/sdc/gpio_x_x.sdc
+        pdn: sky130A/constraints/pdn/gpio_x_32b.tcl
+        io:  sky130A/constraints/io/gpio_apb_32b.tcl
+      gf180mcuD:
+        sdc: gf180mcuD/constraints/sdc/gpio_x_x.sdc
+        pdn: gf180mcuD/constraints/pdn/gpio_x_32b.tcl
+        io:  gf180mcuD/constraints/io/gpio_apb_32b.tcl
+    flow:
+      ihp-sg13g2:
+        orfs: ihp-sg13g2/flow/orfs/gpio_apb_32b/config.mk
+      sky130A:
+        orfs: sky130A/flow/orfs/gpio_apb_32b/config.mk
+      gf180mcuD:
+        orfs: gf180mcuD/flow/orfs/gpio_apb_32b/config.mk
+
+  - name: gpio_wb_32b
+    description: 32-bit GPIO with Wishbone interface
+    interface: Wishbone
+    width: 32
+    views:
+      rtl:
+        verilog: rtl/verilog/gpio_wb_32b.v
+        vhdl: rtl/vhdl/gpio_wb_32b.vhd
+      blackbox:
+        verilog: blackbox/verilog/gpio_wb.v
+        vhdl: blackbox/vhdl/gpio_wb.vhd
+        spinalhdl: blackbox/spinalhdl/GpioWb.scala
+        chisel: blackbox/chisel/GpioWb.scala
+    ports:
+      - {name: io_bus_CYC, direction: input, width: 1, interface: bus}
+      - {name: io_bus_STB, direction: input, width: 1, interface: bus}
+      - {name: io_bus_ACK, direction: output, width: 1, interface: bus}
+      - {name: io_bus_WE, direction: input, width: 1, interface: bus}
+      - {name: io_bus_ADR, direction: input, width: 10, interface: bus}
+      - {name: io_bus_DAT_MISO, direction: output, width: 32, interface: bus}
+      - {name: io_bus_DAT_MOSI, direction: input, width: 32, interface: bus}
+      - {name: io_gpio_pins_read, direction: input, width: 32, interface: gpio}
+      - {name: io_gpio_pins_write, direction: output, width: 32, interface: gpio}
+      - {name: io_gpio_pins_writeEnable, direction: output, width: 32, interface: gpio}
+      - {name: io_interrupt, direction: output, width: 1, role: interrupt}
+      - {name: clk, direction: input, width: 1, role: clock}
+      - {name: reset, direction: input, width: 1, role: reset}
+    registers:
+      rdl: registers/gpio.rdl
+    constraints:
+      ihp-sg13g2:
+        sdc: ihp-sg13g2/constraints/sdc/gpio_x_x.sdc
+        pdn: ihp-sg13g2/constraints/pdn/gpio_x_32b.tcl
+        io:  ihp-sg13g2/constraints/io/gpio_wb_32b.tcl
+      sky130A:
+        sdc: sky130A/constraints/sdc/gpio_x_x.sdc
+        pdn: sky130A/constraints/pdn/gpio_x_32b.tcl
+        io:  sky130A/constraints/io/gpio_wb_32b.tcl
+      gf180mcuD:
+        sdc: gf180mcuD/constraints/sdc/gpio_x_x.sdc
+        pdn: gf180mcuD/constraints/pdn/gpio_x_32b.tcl
+        io:  gf180mcuD/constraints/io/gpio_wb_32b.tcl
+    flow:
+      ihp-sg13g2:
+        orfs: ihp-sg13g2/flow/orfs/gpio_wb_32b/config.mk
+      sky130A:
+        orfs: sky130A/flow/orfs/gpio_wb_32b/config.mk
+      gf180mcuD:
+        orfs: gf180mcuD/flow/orfs/gpio_wb_32b/config.mk
+
+docs:
+  - doc/gpio.md
+
+software:
+  - type: bare-metal
+    license: Apache-2.0
+    include: sw/include/gpio.h
+    source: sw/driver/gpio.c
+
+tests:
+  - name: test_gpio_apb_32b
+    type: cocotb
+    macro: gpio_apb_32b
+    file: test/test_gpio_apb_32b.py
+  - name: test_gpio_wb_32b
+    type: cocotb
+    macro: gpio_wb_32b
+    file: test/test_gpio_wb_32b.py
+
+package:

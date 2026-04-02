@@ -1,0 +1,141 @@
+// SPDX-FileCopyrightText: 2026 aesc silicon
+// SPDX-License-Identifier: CERN-OHL-W-2.0
+
+addrmap gpio {
+    name = "GPIO";
+    desc = "General-purpose I/O controller with per-pin direction control,
+            input synchronisation, and a four-channel interrupt controller.";
+
+    default addressing = compact;
+
+    //--------------------------------------------------------------------------
+    // IP identification
+    //--------------------------------------------------------------------------
+
+    reg ipid_t {
+        name = "IP Identification";
+        desc = "IP core identifier and API revision. Read-only, hardcoded at synthesis.";
+        default sw = r; default hw = na;
+
+        field {} id[16] = 0x0000;
+        id->name = "ID";
+        id->desc = "IP core identifier (0x0000 = GPIO).";
+
+        field {} length[8] = 0x08;
+        length->name = "Length";
+        length->desc = "Byte length of the identification block.";
+
+        field {} api[8] = 0x00;
+        api->name = "API";
+        api->desc = "API revision (0 = initial).";
+    };
+
+    reg version_t {
+        name = "IP Version";
+        desc = "Semantic version of the IP core. Read-only, hardcoded at synthesis.";
+        default sw = r; default hw = na;
+
+        field {} patch[16] = 0x0000;
+        patch->name = "Patch";
+        patch->desc = "Patch version.";
+
+        field {} minor[8] = 0x00;
+        minor->name = "Minor";
+        minor->desc = "Minor version.";
+
+        field {} major[8] = 0x01;
+        major->name = "Major";
+        major->desc = "Major version.";
+    };
+
+    //--------------------------------------------------------------------------
+    // Self-disclosure
+    //--------------------------------------------------------------------------
+
+    reg static_t {
+        name = "Static Configuration";
+        desc = "Number of IO banks and pins implemented in this instance.
+                Read-only, hardcoded at synthesis.";
+        default sw = r; default hw = na;
+
+        field {} pins[16] = 32;
+        pins->name = "Pins";
+        pins->desc = "Total number of IO pins across all banks.";
+
+        field {} banks[16] = 1;
+        banks->name = "Banks";
+        banks->desc = "Number of IO banks implemented in this instance.";
+    };
+
+    //--------------------------------------------------------------------------
+    // IO bank register file (repeats once per bank)
+    //--------------------------------------------------------------------------
+
+    regfile bank_t {
+        name = "IO Bank";
+        desc = "Register set for one GPIO bank. Each bank occupies 0x2C bytes.
+                Bank k starts at 0x00C + k * 0x2C.";
+
+        reg input_t {
+            name = "Input";
+            desc = "Current sampled level of each IO pin after synchronisation.
+                    Bit n reflects pin n within the bank.";
+            default sw = r; default hw = w;
+            field {} pins[32] = 0;
+        };
+
+        reg output_t {
+            name = "Output";
+            desc = "Output level driven on each pin when the direction bit is set.
+                    Bit n controls pin n within the bank.";
+            default sw = rw; default hw = r;
+            field {} pins[32] = 0;
+        };
+
+        reg direction_t {
+            name = "Direction";
+            desc = "Pin direction: 1 = output, 0 = input (default).
+                    Bit n controls pin n within the bank.";
+            default sw = rw; default hw = r;
+            field {} pins[32] = 0;
+        };
+
+        reg irq_pending_t {
+            name = "IRQ Pending";
+            desc = "Interrupt pending flags. Hardware sets bits on event.
+                    Write 1 to a bit to clear the corresponding pending flag.";
+            default sw = rw; default hw = w;
+            field {onwrite = woclr;} pins[32] = 0;
+        };
+
+        reg irq_mask_t {
+            name = "IRQ Mask";
+            desc = "Interrupt enable mask per pin. 1 enables the interrupt source.";
+            default sw = rw; default hw = r;
+            field {} pins[32] = 0;
+        };
+
+        input_t     input           @ 0x000;
+        output_t    output          @ 0x004;
+        direction_t direction       @ 0x008;
+
+        irq_pending_t irq_high_pending  @ 0x00C;
+        irq_mask_t    irq_high_mask     @ 0x010;
+        irq_pending_t irq_low_pending   @ 0x014;
+        irq_mask_t    irq_low_mask      @ 0x018;
+        irq_pending_t irq_rise_pending  @ 0x01C;
+        irq_mask_t    irq_rise_mask     @ 0x020;
+        irq_pending_t irq_fall_pending  @ 0x024;
+        irq_mask_t    irq_fall_mask     @ 0x028;
+    };
+
+    //--------------------------------------------------------------------------
+    // Address map
+    //--------------------------------------------------------------------------
+
+    ipid_t    ipid       @ 0x000;
+    version_t version    @ 0x004;
+    static_t  static_cfg @ 0x008;
+
+    bank_t    bank0      @ 0x00C;
+};

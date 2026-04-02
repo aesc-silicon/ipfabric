@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+
+<!--
+SPDX-FileCopyrightText: 2026 aesc silicon
+
+SPDX-License-Identifier: CERN-OHL-W-2.0
+-->
+
+<manifest>
+	<remote fetch="https://github.com" name="github" />
+
+	<default remote="github" sync-j="8" />
+
+	<project name="aesc-silicon/elements-nafarr" path="modules/elements/nafarr" revision="18d3c0f41bd1a269bfaa67c280cdc2777e3c5298" />
+	<project name="aesc-silicon/elements-zibal" path="modules/elements/zibal" revision="4936844d86f5c5f34c3b555622f346ab49402105" />
+	<project name="SpinalHDL/SpinalCrypto" path="modules/elements/SpinalCrypto" revision="f2a4ae9db5e9434c5589d0651efec8719103498e" />
+	<project name="aesc-silicon/elements-vexriscv" path="modules/elements/vexriscv" revision="6814d54a341562beb330d407bb9898024367e447" />
+	<project name="aesc-silicon/OpenROAD-flow-scripts" path="tools/OpenROAD-flow-scripts" revision="e2cedfb48aaa471f6be518eef262ece8fab87827" />
+</manifest>
