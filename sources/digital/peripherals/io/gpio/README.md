@@ -17,6 +17,7 @@ register map, port descriptions, and integration notes.
 | Macro          | Interface | Width |
 |----------------|-----------|-------|
 | `gpio_apb_32b` | APB3      | 32    |
+| `gpio_tl_32b`  | TileLink  | 32    |
 | `gpio_wb_32b`  | Wishbone  | 32    |
 
 ## PDK Support

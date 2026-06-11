@@ -7,7 +7,7 @@ package digital.peripherals.io.gpio
 import spinal.core._
 import spinal.lib._
 
-import nafarr.peripherals.io.gpio.{Apb3Gpio, WishboneGpio, Gpio, GpioCtrl}
+import nafarr.peripherals.io.gpio.{Apb3Gpio, TileLinkGpio, WishboneGpio, Gpio, GpioCtrl}
 
 object GpioExport {
   def main(args: Array[String]) {
@@ -33,6 +33,17 @@ object GpioExport {
       targetDirectory = ipRoot + "verilog",
       rtlHeader = rtlHeader,
       headerWithRepoHash = false,
+      netlistFileName = "gpio_tl_32b.v"
+    ).generateVerilog {
+      val controller = TileLinkGpio(parameter32b)
+      controller.setDefinitionName("gpio_tl_32b")
+      controller
+    }
+    SpinalConfig(
+      noRandBoot = false,
+      targetDirectory = ipRoot + "verilog",
+      rtlHeader = rtlHeader,
+      headerWithRepoHash = false,
       netlistFileName = "gpio_wb_32b.v"
     ).generateVerilog {
       val controller = WishboneGpio(parameter32b)
@@ -48,6 +59,17 @@ object GpioExport {
     ).generateVhdl {
       val controller = Apb3Gpio(parameter32b)
       controller.setDefinitionName("gpio_apb_32b")
+      controller
+    }
+    SpinalConfig(
+      noRandBoot = false,
+      targetDirectory = ipRoot + "vhdl",
+      rtlHeader = rtlHeader,
+      headerWithRepoHash = false,
+      netlistFileName = "gpio_tl_32b.vhd"
+    ).generateVhdl {
+      val controller = TileLinkGpio(parameter32b)
+      controller.setDefinitionName("gpio_tl_32b")
       controller
     }
     SpinalConfig(
