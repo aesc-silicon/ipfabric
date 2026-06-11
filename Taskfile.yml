@@ -101,6 +101,9 @@ tasks:
     desc: Exports RTL from SpinalHDL/Chisel for the given ip.
     cmds:
       - "{{.CONTAINER_CHECK}}"
+      - task: lib-sbt-publishLocal
+        vars:
+          project: "modules/elements/vexiiriscv"
       - "{{.RUN}} 'IP_ROOT={{.PWD}}/sources/{{.ip}}/ sbt \"runMain digital.peripherals.io.gpio.GpioExport\"'"
 
   build:
@@ -118,6 +121,9 @@ tasks:
     cmds:
       - "{{.CONTAINER_CHECK}}"
       - "{{.PDK_CHECK}}"
+      - task: lib-sbt-publishLocal
+        vars:
+          project: "modules/elements/vexiiriscv"
       - "{{.RUN}} '{{.ORFS_ENV}} && {{.ORFS}} {{if .stage}}{{.stage}}{{end}}'"
       - "{{.RUN}} '{{.ORFS_ENV}} && {{.ORFS}} generate_abstract'"
       - "{{.RUN}} '{{.ORFS_ENV}} && {{.ORFS}} {{.CDL}}'"
