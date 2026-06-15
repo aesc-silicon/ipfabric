@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: CERN-OHL-W-2.0
 
 name: gpio
-version: 0.1.0
+version: 0.1.1
 description: >
   General-purpose I/O controller with tri-state pins, configurable per-pin
   direction, input synchronisation, and a four-channel interrupt controller
