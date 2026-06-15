@@ -120,6 +120,67 @@ macros:
       gf180mcuD:
         orfs: gf180mcuD/flow/orfs/gpio_wb_32b/config.mk
 
+  - name: gpio_tl_32b
+    description: 32-bit GPIO with TileLink TL-UL interface
+    interface: TileLink-UL
+    width: 32
+    views:
+      rtl:
+        verilog: rtl/verilog/gpio_tl_32b.v
+      blackbox:
+        verilog: blackbox/verilog/gpio_tl.v
+        vhdl: blackbox/vhdl/gpio_tl.vhd
+        spinalhdl: blackbox/spinalhdl/GpioTl.scala
+        chisel: blackbox/chisel/GpioTl.scala
+    ports:
+      - {name: io_bus_a_valid, direction: input, width: 1, interface: bus}
+      - {name: io_bus_a_ready, direction: output, width: 1, interface: bus}
+      - {name: io_bus_a_payload_opcode, direction: input, width: 3, interface: bus}
+      - {name: io_bus_a_payload_param, direction: input, width: 3, interface: bus}
+      - {name: io_bus_a_payload_source, direction: input, width: 4, interface: bus}
+      - {name: io_bus_a_payload_address, direction: input, width: 12, interface: bus}
+      - {name: io_bus_a_payload_size, direction: input, width: 3, interface: bus}
+      - {name: io_bus_a_payload_mask, direction: input, width: 4, interface: bus}
+      - {name: io_bus_a_payload_data, direction: input, width: 32, interface: bus}
+      - {name: io_bus_a_payload_corrupt, direction: input, width: 1, interface: bus}
+      - {name: io_bus_d_valid, direction: output, width: 1, interface: bus}
+      - {name: io_bus_d_ready, direction: input, width: 1, interface: bus}
+      - {name: io_bus_d_payload_opcode, direction: output, width: 3, interface: bus}
+      - {name: io_bus_d_payload_param, direction: output, width: 3, interface: bus}
+      - {name: io_bus_d_payload_source, direction: output, width: 4, interface: bus}
+      - {name: io_bus_d_payload_size, direction: output, width: 3, interface: bus}
+      - {name: io_bus_d_payload_denied, direction: output, width: 1, interface: bus}
+      - {name: io_bus_d_payload_data, direction: output, width: 32, interface: bus}
+      - {name: io_bus_d_payload_corrupt, direction: output, width: 1, interface: bus}
+      - {name: io_gpio_pins_read, direction: input, width: 32, interface: gpio}
+      - {name: io_gpio_pins_write, direction: output, width: 32, interface: gpio}
+      - {name: io_gpio_pins_writeEnable, direction: output, width: 32, interface: gpio}
+      - {name: io_interrupt, direction: output, width: 1, role: interrupt}
+      - {name: clk, direction: input, width: 1, role: clock}
+      - {name: reset, direction: input, width: 1, role: reset}
+    registers:
+      rdl: registers/gpio.rdl
+    constraints:
+      ihp-sg13g2:
+        sdc: ihp-sg13g2/constraints/sdc/gpio_x_x.sdc
+        pdn: ihp-sg13g2/constraints/pdn/gpio_x_32b.tcl
+        io:  ihp-sg13g2/constraints/io/gpio_tl_32b.tcl
+      sky130A:
+        sdc: sky130A/constraints/sdc/gpio_x_x.sdc
+        pdn: sky130A/constraints/pdn/gpio_x_32b.tcl
+        io:  sky130A/constraints/io/gpio_tl_32b.tcl
+      gf180mcuD:
+        sdc: gf180mcuD/constraints/sdc/gpio_x_x.sdc
+        pdn: gf180mcuD/constraints/pdn/gpio_x_32b.tcl
+        io:  gf180mcuD/constraints/io/gpio_tl_32b.tcl
+    flow:
+      ihp-sg13g2:
+        orfs: ihp-sg13g2/flow/orfs/gpio_tl_32b/config.mk
+      sky130A:
+        orfs: sky130A/flow/orfs/gpio_tl_32b/config.mk
+      gf180mcuD:
+        orfs: gf180mcuD/flow/orfs/gpio_tl_32b/config.mk
+
 docs:
   - doc/gpio.md
 
@@ -138,5 +199,9 @@ tests:
     type: cocotb
     macro: gpio_wb_32b
     file: test/test_gpio_wb_32b.py
+  - name: test_gpio_tl_32b
+    type: cocotb
+    macro: gpio_tl_32b
+    file: test/test_gpio_tl_32b.py
 
 package:
