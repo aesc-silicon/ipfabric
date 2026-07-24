@@ -39,7 +39,8 @@ set ::m2_pin_sz [expr {double([$m2_layer getMinWidth]) / $::dbu}]
 # Also ensures pin_len × minWidth ≥ minArea (DRC area rule).
 set m2_pitch_dbu    [$m2_layer getPitch]
 set m2_minwidth_dbu [$m2_layer getMinWidth]
-set m2_minarea_dbu2 [expr {int([$m2_layer getArea] * $::dbu * $::dbu + 0.5)}]
+# getArea already returns the min-area rule in dbu^2 (do not scale by dbu again).
+set m2_minarea_dbu2 [expr {int([$m2_layer getArea] + 0.5)}]
 set mfg_grid_dbu    [$tech getManufacturingGrid]
 set snap_dbu        [expr {2 * $mfg_grid_dbu}]
 set min_len_dbu     [expr {int(ceil(double($m2_minarea_dbu2) / $m2_minwidth_dbu))}]

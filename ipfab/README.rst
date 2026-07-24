@@ -123,13 +123,11 @@ archive and publish once all macros are ready.
 
 ::
 
-    # 1. Build the IP with ORFS (produces build/ artefacts)
+    # 1. Build the IP with LibreLane (produces build/ artefacts)
     task ip=digital/peripherals/io/gpio macro=gpio_apb_32b PDK=ihp-sg13g2 build
 
-    # 2. Run sign-off (DRC/LVS/simulation)
-    task ip=digital/peripherals/io/gpio macro=gpio_apb_32b PDK=ihp-sg13g2 run-drc
+    # 2. Run some checks
     task ip=digital/peripherals/io/gpio macro=gpio_apb_32b PDK=ihp-sg13g2 run-test
-    task ip=digital/peripherals/io/gpio macro=gpio_apb_32b PDK=ihp-sg13g2 check-logs
     task ip=digital/peripherals/io/gpio macro=gpio_apb_32b PDK=ihp-sg13g2 check-license
 
     # 3. Package each macro
