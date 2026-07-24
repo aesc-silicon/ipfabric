@@ -10,7 +10,7 @@ volumes:
   cache:
 services:
   elements:
-    image: docker.io/dnltz/elements:v2.3
+    image: docker.io/dnltz/elements:v2.6
     container_name: ipforge_container
     environment:
       - DISPLAY=${DISPLAY}
