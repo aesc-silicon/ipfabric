@@ -36,7 +36,8 @@ set ::m2_pin_sz [expr {double([$m2_layer getMinWidth]) / $::dbu}]
 # Pin length must satisfy the minimum metal area rule: area = width × length.
 # Use max(pitch, minArea / minWidth) so the pin rectangle is always DRC-clean.
 set m2_pitch   [expr {double([$m2_layer getPitch]) / $::dbu}]
-set m2_minarea [$m2_layer getArea]
+# getArea returns the min-area rule in dbu^2; convert to um^2 before use.
+set m2_minarea [expr {double([$m2_layer getArea]) / ($::dbu * $::dbu)}]
 set ::m2_pin_len [expr {max($m2_pitch, $m2_minarea / $::m2_pin_sz)}]
 
 # Metal3 — vertical layer → top edge pins

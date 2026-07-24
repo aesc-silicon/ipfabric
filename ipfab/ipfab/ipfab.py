@@ -22,17 +22,10 @@ import yaml
 IPXACT_NS = "http://www.accellera.org/XMLSchema/IPXACT/1685-2014"
 XSI_NS = "http://www.w3.org/2001/XMLSchema-instance"
 
-# Map canonical PDK names to their ORFS platform directory names.
-_ORFS_PDK_MAP = {
-    "ihp-sg13g2": "ihp-sg13g2",
-    "sky130A":    "sky130hd",
-    "gf180mcuD":  "gf180",
-}
-
-# Map canonical corner names to PDK-specific ORFS output suffixes.
-# PDKs not listed here use the defaults (slow/typ/fast).
 _CORNER_MAP = {
-    "gf180mcuD": {"slow": "WC", "typ": "TT", "fast": "BC"},
+    "gf180mcuD":  {"slow": "ss_125C_4v50",   "typ": "tt_025C_5v00",  "fast": "ff_n40C_5v50"},
+    "sky130A":    {"slow": "ss_100C_1v60",   "typ": "tt_025C_1v80",  "fast": "ff_n40C_1v95"},
+    "ihp-sg13g2": {"slow": "slow_1p08V_125C", "typ": "typ_1p20V_25C", "fast": "fast_1p32V_m40C"},
 }
 
 
@@ -66,7 +59,7 @@ def _corners(pdk: str) -> dict:
 
 
 def func_package(args):
-    """Assemble a package directory from sources and ORFS build artefacts."""
+    """Assemble a package directory from sources and LibreLane build artefacts."""
     _check_clean_repo(args.allow_dirty)
     git = _git_info()
 
@@ -89,7 +82,7 @@ def func_package(args):
 
     print(f"Copying source files from {src_dir}")
     shutil.copytree(src_dir, pkg_dir, dirs_exist_ok=True,
-                    ignore=shutil.ignore_patterns("__pycache__", args.pdk))
+                    ignore=shutil.ignore_patterns("__pycache__", args.pdk, *_CORNER_MAP))
 
     pdk_src_dir = src_dir / args.pdk
     if pdk_src_dir.is_dir():
@@ -109,43 +102,46 @@ def _package_macro(pkg_dir, args, macro):
     for dir_ in ("gds", "lef", "netlist", "lib", f"reports/{macro}", f"signoff/{macro}"):
         (pkg_dir / dir_).mkdir(parents=True, exist_ok=True)
 
-    orfs_pdk = args.orfs_pdk or _ORFS_PDK_MAP.get(args.pdk, args.pdk)
-    report_dir = build_dir / f"orfs/reports/{orfs_pdk}/{macro}/base/"
-    result_dir = build_dir / f"orfs/results/{orfs_pdk}/{macro}/base/"
-    object_dir = build_dir / f"orfs/objects/{orfs_pdk}/{macro}/base/"
-    print(f"Copying build artifacts for {macro} from {result_dir}")
-    shutil.copy(result_dir / "6_final.gds", pkg_dir / f"gds/{macro}.gds")
-    shutil.copy(result_dir / f"{macro}.lef", pkg_dir / f"lef/{macro}.lef")
-    shutil.copy(result_dir / "6_final.v", pkg_dir / f"netlist/{macro}.v")
-    shutil.copy(result_dir / "6_final.sdc", pkg_dir / f"netlist/{macro}.sdc")
-    shutil.copy(result_dir / "6_final.spef", pkg_dir / f"netlist/{macro}.spef")
-    shutil.copy(result_dir / "6_final.cdl", pkg_dir / f"netlist/{macro}.cdl")
+    final_dir = build_dir / "librelane" / args.pdk / "final"
+    if not final_dir.is_dir():
+        raise FileNotFoundError(f"LibreLane final directory not found: {final_dir}")
+    print(f"Copying build artifacts for {macro} from {final_dir}")
+    shutil.copy(final_dir / f"gds/{macro}.gds", pkg_dir / f"gds/{macro}.gds")
+    shutil.copy(final_dir / f"lef/{macro}.lef", pkg_dir / f"lef/{macro}.lef")
+    shutil.copy(final_dir / f"nl/{macro}.nl.v", pkg_dir / f"netlist/{macro}.v")
+    shutil.copy(final_dir / f"sdc/{macro}.sdc", pkg_dir / f"netlist/{macro}.sdc")
+    shutil.copy(final_dir / f"spef/nom/{macro}.nom.spef", pkg_dir / f"netlist/{macro}.spef")
+    shutil.copy(final_dir / f"spice/{macro}.spice", pkg_dir / f"netlist/{macro}.cdl")
     c = _corners(args.pdk)
-    shutil.copy(result_dir / f"{macro}_{c['slow']}.lib", pkg_dir / f"lib/{macro}_slow.lib")
-    shutil.copy(result_dir / f"{macro}_{c['typ']}.lib", pkg_dir / f"lib/{macro}_typ.lib")
-    shutil.copy(result_dir / f"{macro}_{c['fast']}.lib", pkg_dir / f"lib/{macro}_fast.lib")
+    for name in ("slow", "typ", "fast"):
+        corner = f"nom_{c[name]}"
+        shutil.copy(final_dir / f"lib/{corner}/{macro}__{corner}.lib",
+                    pkg_dir / f"lib/{macro}_{name}.lib")
 
-    shutil.copy(report_dir / "6_finish.rpt", pkg_dir / "reports" / macro)
-    for f in report_dir.rglob("*.webp"):
-        shutil.copy(f, pkg_dir / "reports" / macro)
+    metrics = final_dir / "metrics.json"
+    if metrics.exists():
+        shutil.copy(metrics, pkg_dir / "reports" / macro)
+    render = final_dir / f"render/{macro}.png"
+    if render.exists():
+        shutil.copy(render, pkg_dir / "reports" / macro)
 
-    verification_dir = build_dir / f"verification/{args.pdk}"
-    for check in ("drc", "lvs", "test"):
-        check_src = verification_dir / check
-        check_dst = pkg_dir / "signoff" / macro / check
-        if not check_src.is_dir():
-            continue
-        check_dst.mkdir(parents=True, exist_ok=True)
-        if check == "drc":
-            for f in check_src.glob("*.lyrdb"):
-                shutil.copy(f, check_dst)
-        elif check == "lvs":
-            for f in check_src.glob("*.lvsdb"):
-                shutil.copy(f, check_dst)
-        elif check == "test":
-            results = check_src / "results.xml"
-            if results.exists():
-                shutil.copy(results, check_dst)
+    librelane_dir = build_dir / "librelane" / args.pdk
+    signoff_dir = pkg_dir / "signoff" / macro
+
+    drc = sorted(librelane_dir.glob("*-klayout-drc/reports/drc.klayout.lyrdb"))
+    if drc:
+        (signoff_dir / "drc").mkdir(parents=True, exist_ok=True)
+        shutil.copy(drc[-1], signoff_dir / "drc")
+
+    lvs = sorted(librelane_dir.glob("*-netgen-lvs/reports/lvs.netgen.rpt"))
+    if lvs:
+        (signoff_dir / "lvs").mkdir(parents=True, exist_ok=True)
+        shutil.copy(lvs[-1], signoff_dir / "lvs")
+
+    test_results = build_dir / f"verification/{args.pdk}/test/results.xml"
+    if test_results.exists():
+        (signoff_dir / "test").mkdir(parents=True, exist_ok=True)
+        shutil.copy(test_results, signoff_dir / "test")
 
 
 def _update_manifest(pkg_dir: Path, macro: str, pdk: str,
@@ -475,10 +471,6 @@ def arguments():
 
     parser_package = subparsers.add_parser("package", parents=[common], help="Package a macro")
     parser_package.add_argument("--macro", type=str, required=True)
-    parser_package.add_argument(
-        "--orfs-pdk", type=str, default=None,
-        help="ORFS PDK name if different from --pdk (e.g. gf180mcuD uses orfs-pdk gf180)",
-    )
     parser_package.add_argument(
         "--allow-dirty", action="store_true",
         help="Allow packaging from a repository with uncommitted changes",

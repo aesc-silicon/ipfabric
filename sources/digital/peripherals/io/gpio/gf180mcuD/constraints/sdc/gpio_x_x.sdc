@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: CERN-OHL-W-2.0
 
-create_clock [get_ports clk] -name clk -period 20.0 -waveform {0 10.0}
+create_clock [get_ports clk] -name clk -period 30.0 -waveform {0 15.0}
 set_ideal_network [get_ports clk]
 set_clock_uncertainty 0.15 [get_clocks clk]
 set_clock_transition 0.25 [get_clocks clk]

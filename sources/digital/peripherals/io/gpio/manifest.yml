@@ -64,11 +64,11 @@ macros:
         io:  gf180mcuD/constraints/io/gpio_apb_32b.tcl
     flow:
       ihp-sg13g2:
-        orfs: ihp-sg13g2/flow/orfs/gpio_apb_32b/config.mk
+        librelane: ihp-sg13g2/flow/librelane/gpio_apb_32b.yml
       sky130A:
-        orfs: sky130A/flow/orfs/gpio_apb_32b/config.mk
+        librelane: sky130A/flow/librelane/gpio_apb_32b.yml
       gf180mcuD:
-        orfs: gf180mcuD/flow/orfs/gpio_apb_32b/config.mk
+        librelane: gf180mcuD/flow/librelane/gpio_apb_32b.yml
 
   - name: gpio_wb_32b
     description: 32-bit GPIO with Wishbone interface
@@ -114,11 +114,11 @@ macros:
         io:  gf180mcuD/constraints/io/gpio_wb_32b.tcl
     flow:
       ihp-sg13g2:
-        orfs: ihp-sg13g2/flow/orfs/gpio_wb_32b/config.mk
+        librelane: ihp-sg13g2/flow/librelane/gpio_wb_32b.yml
       sky130A:
-        orfs: sky130A/flow/orfs/gpio_wb_32b/config.mk
+        librelane: sky130A/flow/librelane/gpio_wb_32b.yml
       gf180mcuD:
-        orfs: gf180mcuD/flow/orfs/gpio_wb_32b/config.mk
+        librelane: gf180mcuD/flow/librelane/gpio_wb_32b.yml
 
   - name: gpio_tl_32b
     description: 32-bit GPIO with TileLink TL-UL interface
@@ -175,11 +175,11 @@ macros:
         io:  gf180mcuD/constraints/io/gpio_tl_32b.tcl
     flow:
       ihp-sg13g2:
-        orfs: ihp-sg13g2/flow/orfs/gpio_tl_32b/config.mk
+        librelane: ihp-sg13g2/flow/librelane/gpio_tl_32b.yml
       sky130A:
-        orfs: sky130A/flow/orfs/gpio_tl_32b/config.mk
+        librelane: sky130A/flow/librelane/gpio_tl_32b.yml
       gf180mcuD:
-        orfs: gf180mcuD/flow/orfs/gpio_tl_32b/config.mk
+        librelane: gf180mcuD/flow/librelane/gpio_tl_32b.yml
 
 docs:
   - doc/gpio.md
